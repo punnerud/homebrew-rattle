@@ -7,8 +7,8 @@ class RattleMacos < Formula
   sha256 "451cb6bf814df1dfde9a27ff4f40e99ed15207f668a56880b17c82cbd1d38123"
   license "Apache-2.0"
 
-  depends_on "bash"
   depends_on arch: :arm64
+  depends_on "bash"
   depends_on macos: :ventura
 
   resource "compiler" do
@@ -25,21 +25,22 @@ class RattleMacos < Formula
     resource("compiler").stage { bin.install "rattle-aarch64-macos" => "rattle" }
     resource("stdlib").stage { (share/"rattle/rattle-lib-aarch64-macos").install Dir["*"] }
     libexec.install "x86-model"
-    (libexec/"antt").install "antt/lib", "antt/port"
-    (libexec/"rattle").install "rattle/library", "rattle/logic", "rattle/bazel", "rattle/antt"
+    (libexec/"antt").install "antt/lib", "antt/port", "antt/third_party"
+    (libexec/"rattle").install "rattle/library", "rattle/logic", "rattle/bazel", "rattle/antt", "rattle/third_party"
     (libexec/"rattle/compiler/backend/runtime").install "rattle/compiler/backend/runtime/darwin"
     (libexec/"rattle/tools").install "rattle/tools/rattle-mac", "rattle/tools/prove"
     (libexec/"rattle/tools/arm64-port").install "rattle/tools/arm64-port/W6.3"
     (bin/"rattle-mac").write <<~SH
       #!/bin/sh
       export RATTLE_BIN="#{opt_bin}/rattle"
-      exec "#{Formula["bash"].opt_bin}/bash" "#{opt_libexec}/rattle/tools/rattle-mac/build.sh" "$@"
+      exec "#{formula_opt_bin("bash")}/bash" "#{opt_libexec}/rattle/tools/rattle-mac/build.sh" "$@"
     SH
   end
 
   test do
     assert_match "usage: rattle", shell_output("#{bin}/rattle --help")
     assert_path_exists share/"rattle/rattle-lib-aarch64-macos/MANIFEST.json"
+    assert_path_exists libexec/"rattle/antt/lib/src/Logic.antt"
     (testpath/"app.crates").write "hello main.rt std\n"
     (testpath/"main.rt").write <<~EOS
       #[unconfined]

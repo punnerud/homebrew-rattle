@@ -1,0 +1,35 @@
+name: Install Rattle
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Formula/**'
+      - 'Aliases/**'
+      - '.github/workflows/install.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_ANALYTICS: "1"
+    steps:
+      - name: Install from the public tap
+        run: |
+          test "$(uname -m)" = arm64
+          brew install punnerud/rattle/rattle-macos
+          test "$(git -C "$(brew --repository punnerud/rattle)" rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Check both formula names and run a native program
+        run: |
+          test "$(brew --prefix rattle-macos)" = "$(brew --prefix rattle)"
+          rattle --help
+          brew test punnerud/rattle/rattle-macos
