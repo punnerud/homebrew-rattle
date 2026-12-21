@@ -3,8 +3,8 @@
 [![Install Rattle](https://github.com/punnerud/homebrew-rattle/actions/workflows/install.yml/badge.svg)](https://github.com/punnerud/homebrew-rattle/actions/workflows/install.yml)
 
 Install the [community macOS port of Anthropic’s Rattle](https://github.com/punnerud/rattle-macos)
-on Apple Silicon (M1 or newer). You need Homebrew, macOS 13 or later, Python 3
-and Xcode Command Line Tools.
+on Apple Silicon (M1 or newer). You need Homebrew, macOS 13 or later
+and Xcode Command Line Tools. The compiler and single-file builds need no Python.
 
 ```sh
 brew install punnerud/rattle/rattle-macos
@@ -20,20 +20,29 @@ Homebrew verifies all three downloads. You can build programs without cloning th
 In a new directory, run
 
 ```sh
-mkdir -p src
-cat > src/main.rt <<'RT'
+cat > hello.rt <<'RT'
 #[unconfined]
 fn main() -> u8 {
     println!("Hello from Rattle");
     0
 }
 RT
-echo 'hello src/main.rt std' > app.crates
-rattle-mac app.crates -o hello
+rattle-mac hello.rt -o hello
 ./hello
 ```
 
-Use `rattle-mac app.crates --prove -o checked` to check the program’s MIR.
+This uses the prebuilt standard library and Rattle's native linker. It is an unproved
+baseline build. For a project with a manifest or proofs, install Python 3 and use
+
+```sh
+mkdir -p src
+cp hello.rt src/main.rt
+echo 'hello src/main.rt std' > app.crates
+rattle-mac app.crates --prove -o checked
+./checked
+```
+
+This checks the program’s MIR.
 The first proof checks the library too and can take several minutes and several GB
 of disk space. The native backend, linker and runtime remain trusted.
 Only build trusted code. This preview is experimental.

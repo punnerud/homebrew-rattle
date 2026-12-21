@@ -6,6 +6,7 @@ class RattleMacos < Formula
   version "2026.12.20"
   sha256 "451cb6bf814df1dfde9a27ff4f40e99ed15207f668a56880b17c82cbd1d38123"
   license "Apache-2.0"
+  revision 1
 
   depends_on arch: :arm64
   depends_on "bash"
@@ -31,9 +32,36 @@ class RattleMacos < Formula
     (libexec/"rattle/tools").install "rattle/tools/rattle-mac", "rattle/tools/prove"
     (libexec/"rattle/tools/arm64-port").install "rattle/tools/arm64-port/W6.3"
     (bin/"rattle-mac").write <<~SH
-      #!/bin/sh
+      #!#{formula_opt_bin("bash")}/bash
+      set -euo pipefail
       export RATTLE_BIN="#{opt_bin}/rattle"
-      exec "#{formula_opt_bin("bash")}/bash" "#{opt_libexec}/rattle/tools/rattle-mac/build.sh" "$@"
+      if [[ $# == 0 || "$1" == --help ]]; then
+        echo "usage: rattle-mac main.rt -o hello"
+        echo "       rattle-mac app.crates [--prove] -o hello"
+        exit 0
+      fi
+      if [[ "$1" != *.rt ]]; then
+        exec "#{formula_opt_bin("bash")}/bash" "#{opt_libexec}/rattle/tools/rattle-mac/build.sh" "$@"
+      fi
+      if [[ $# != 3 || "$2" != -o || ! -f "$1" || "$1" -ef "$3" ]]; then
+        echo "usage: rattle-mac main.rt -o hello" >&2
+        exit 2
+      fi
+      bundle="#{opt_share}/rattle/rattle-lib-aarch64-macos"
+      work=$(mktemp -d)
+      trap 'rm -rf "$work"' EXIT
+      flags=(--library-crates core,os,access,heap,global,alloc,std --target aarch64-macos --crate-name app)
+      deps=()
+      objs=()
+      for name in core os access global alloc heap std; do
+        deps+=(--interface "$bundle/crates/$name/"*/"$name.interface")
+        deps+=(--codegen-interface "$bundle/crates/$name/"*/"$name.codegen-interface")
+        objs+=("$bundle/crates/$name/"*/"$name.object")
+      done
+      "$RATTLE_BIN" object "${flags[@]}" --baseline --output "$work/app.object" "${deps[@]}" "$1"
+      "$RATTLE_BIN" link "${flags[@]}" --unproved --output "$3" --executable \\
+        --native-object "$bundle"/mac-*/shim.o --native-object "$bundle"/mac-*/threads.o \\
+        "${objs[@]}" "$work/app.object"
     SH
   end
 
@@ -49,6 +77,8 @@ class RattleMacos < Formula
           0
       }
     EOS
+    system bin/"rattle-mac", "main.rt", "-o", "single"
+    assert_equal "Hello from Rattle", shell_output("./single").strip
     ENV["RATTLE_STORE"] = testpath/"store"
     system bin/"rattle-mac", "app.crates", "-o", "hello"
     assert_equal "Hello from Rattle", shell_output("./hello").strip
