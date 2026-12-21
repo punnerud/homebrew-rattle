@@ -6,11 +6,12 @@ class RattleMacos < Formula
   version "2026.12.20"
   sha256 "451cb6bf814df1dfde9a27ff4f40e99ed15207f668a56880b17c82cbd1d38123"
   license "Apache-2.0"
-  revision 1
+  revision 2
 
   depends_on arch: :arm64
   depends_on "bash"
   depends_on macos: :ventura
+  depends_on "python@3.15"
 
   resource "compiler" do
     url "https://github.com/punnerud/rattle-macos/releases/download/rattle-native-aarch64-macos-2026-12-20/rattle-aarch64-macos", using: :nounzip
@@ -41,6 +42,7 @@ class RattleMacos < Formula
         exit 0
       fi
       if [[ "$1" != *.rt ]]; then
+        export PATH="#{formula_opt_bin("python@3.15")}:$PATH"
         exec "#{formula_opt_bin("bash")}/bash" "#{opt_libexec}/rattle/tools/rattle-mac/build.sh" "$@"
       fi
       if [[ $# != 3 || "$2" != -o || ! -f "$1" || "$1" -ef "$3" ]]; then

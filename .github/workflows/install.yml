@@ -8,6 +8,10 @@ on:
       - 'Aliases/**'
       - '.github/workflows/install.yml'
 
+concurrency:
+  group: public-tap-install
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

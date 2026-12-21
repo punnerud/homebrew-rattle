@@ -4,7 +4,7 @@
 
 Install the [community macOS port of Anthropic’s Rattle](https://github.com/punnerud/rattle-macos)
 on Apple Silicon (M1 or newer). You need Homebrew, macOS 13 or later
-and Xcode Command Line Tools. The compiler and single-file builds need no Python.
+and Xcode Command Line Tools. Homebrew handles Bash and Python for you.
 
 ```sh
 brew install punnerud/rattle/rattle-macos
@@ -32,7 +32,7 @@ rattle-mac hello.rt -o hello
 ```
 
 This uses the prebuilt standard library and Rattle's native linker. It is an unproved
-baseline build. For a project with a manifest or proofs, install Python 3 and use
+baseline build. Single-file builds use no Python. For a project with a manifest or proofs, use
 
 ```sh
 mkdir -p src
