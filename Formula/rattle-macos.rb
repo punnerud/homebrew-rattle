@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: Apache-2.0
+class RattleMacos < Formula
+  desc "Rust-like language with contracts checked by AnTT"
+  homepage "https://github.com/punnerud/rattle-macos"
+  url "https://github.com/punnerud/rattle-macos/archive/07a12b43d647f6d9bffb1625e9fc3f532fa7367e.tar.gz"
+  version "2026.12.20"
+  sha256 "451cb6bf814df1dfde9a27ff4f40e99ed15207f668a56880b17c82cbd1d38123"
+  license "Apache-2.0"
+
+  depends_on "bash"
+  depends_on arch: :arm64
+  depends_on macos: :ventura
+
+  resource "compiler" do
+    url "https://github.com/punnerud/rattle-macos/releases/download/rattle-native-aarch64-macos-2026-12-20/rattle-aarch64-macos", using: :nounzip
+    sha256 "5b3a72f703b4e45b33d2905344ba993d4a5e89c6a2ac9516c8640ddf89dd7e9d"
+  end
+
+  resource "stdlib" do
+    url "https://github.com/punnerud/rattle-macos/releases/download/rattle-native-aarch64-macos-2026-12-20/rattle-lib-aarch64-macos.tar.gz"
+    sha256 "c92329511aea83e013bb29372e4641d89cae61e0d5071bd600dfa579e739a7e3"
+  end
+
+  def install
+    resource("compiler").stage { bin.install "rattle-aarch64-macos" => "rattle" }
+    resource("stdlib").stage { (share/"rattle/rattle-lib-aarch64-macos").install Dir["*"] }
+    libexec.install "x86-model"
+    (libexec/"antt").install "antt/lib", "antt/port"
+    (libexec/"rattle").install "rattle/library", "rattle/logic", "rattle/bazel", "rattle/antt"
+    (libexec/"rattle/compiler/backend/runtime").install "rattle/compiler/backend/runtime/darwin"
+    (libexec/"rattle/tools").install "rattle/tools/rattle-mac", "rattle/tools/prove"
+    (libexec/"rattle/tools/arm64-port").install "rattle/tools/arm64-port/W6.3"
+    (bin/"rattle-mac").write <<~SH
+      #!/bin/sh
+      export RATTLE_BIN="#{opt_bin}/rattle"
+      exec "#{Formula["bash"].opt_bin}/bash" "#{opt_libexec}/rattle/tools/rattle-mac/build.sh" "$@"
+    SH
+  end
+
+  test do
+    assert_match "usage: rattle", shell_output("#{bin}/rattle --help")
+    assert_path_exists share/"rattle/rattle-lib-aarch64-macos/MANIFEST.json"
+    (testpath/"app.crates").write "hello main.rt std\n"
+    (testpath/"main.rt").write <<~EOS
+      #[unconfined]
+      fn main() -> u8 {
+          println!("Hello from Rattle");
+          0
+      }
+    EOS
+    ENV["RATTLE_STORE"] = testpath/"store"
+    system bin/"rattle-mac", "app.crates", "-o", "hello"
+    assert_equal "Hello from Rattle", shell_output("./hello").strip
+  end
+end
