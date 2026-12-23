@@ -11,7 +11,7 @@ brew install punnerud/rattle/rattle-macos
 rattle --help
 ```
 
-This tap packages the [December 22 research preview](https://github.com/punnerud/rattle-macos/releases/tag/rattle-native-aarch64-macos-2026-12-22b).
+This tap packages the [December 23 research preview](https://github.com/punnerud/rattle-macos/releases/tag/rattle-native-aarch64-macos-2026-12-23).
 It downloads the prebuilt compiler, standard library and matching source archive.
 Homebrew verifies all three downloads. You can build programs without cloning the repo.
 
