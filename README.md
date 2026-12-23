@@ -2,7 +2,7 @@
 
 [![Install Rattle](https://github.com/punnerud/homebrew-rattle/actions/workflows/install.yml/badge.svg)](https://github.com/punnerud/homebrew-rattle/actions/workflows/install.yml)
 
-Install the [Rattle MPE, an independent project built on Anthropic’s Rattle](https://github.com/punnerud/rattle-mpe)
+Install [Rattle MPE, an independent project built on Anthropic’s Rattle](https://github.com/punnerud/rattle-mpe)
 on Apple Silicon (M1 or newer). You need Homebrew, macOS 13 or later
 and Xcode Command Line Tools. Homebrew handles Bash and Python for you.
 
