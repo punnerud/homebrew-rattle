@@ -2,9 +2,9 @@
 class RattleMacos < Formula
   desc "Rust-like language with contracts checked by AnTT"
   homepage "https://github.com/punnerud/rattle-mpe"
-  url "https://github.com/punnerud/rattle-mpe/archive/b26fdeb50e7b91153641b1715106a4239851ccc2.tar.gz"
-  version "2026.12.23"
-  sha256 "73967689d0dc81a1553845ede519e3ed408a7b17e8aa0b3b6ad481c4e752bb70"
+  url "https://github.com/punnerud/rattle-mpe/archive/a9acb0767559fa3804ef01b3145fdc84f64cd443.tar.gz"
+  version "2026.12.23.2"
+  sha256 "2f2a123c8509bd71a35974a7586e020bbfaa06a39bf6085de0968bf913e8973d"
   license "Apache-2.0"
 
   depends_on arch: :arm64
@@ -13,13 +13,13 @@ class RattleMacos < Formula
   depends_on "python@3.15"
 
   resource "compiler" do
-    url "https://github.com/punnerud/rattle-mpe/releases/download/rattle-native-aarch64-macos-2026-12-23/rattle-aarch64-macos", using: :nounzip
-    sha256 "618e587fac9b2e28c8da33030242d7b4d0a3fe31c47a76b0c34445b8902e940c"
+    url "https://github.com/punnerud/rattle-mpe/releases/download/rattle-native-aarch64-macos-2026-12-23b/rattle-aarch64-macos", using: :nounzip
+    sha256 "ec671f251a64b88b8032990c7ecc8b6caeb89db20fb87b4fe6cd353f01ab75ff"
   end
 
   resource "stdlib" do
-    url "https://github.com/punnerud/rattle-mpe/releases/download/rattle-native-aarch64-macos-2026-12-23/rattle-lib-aarch64-macos.tar.gz"
-    sha256 "3c863c79670611798559e20992ee3103a85eb54758aa39bf27d3ecf8f50c773c"
+    url "https://github.com/punnerud/rattle-mpe/releases/download/rattle-native-aarch64-macos-2026-12-23b/rattle-lib-aarch64-macos.tar.gz"
+    sha256 "5cbf70b9d43240db20a1ffc5356944fa03dac8cbea95c91eaeb176bcb22918b0"
   end
 
   def install
