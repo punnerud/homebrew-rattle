@@ -47,6 +47,19 @@ The first proof checks the library too and can take several minutes and several 
 of disk space. The native backend, linker and runtime remain trusted.
 Only build trusted code. This preview is experimental.
 
+## Change a program while it runs
+
+```sh
+rattle-live new counter
+cd counter
+rattle-live
+```
+
+Open the address that it prints, change `STEP` in `app/src/main.rs` and save. The new code takes over, and the count is kept.
+Press **Mark** and click something on the page, and `rattle-trace` gives the line behind it.
+Both are experimental development tools, for programs with the crate `traceable`. Saving a file runs its code.
+[More, and their limits](https://github.com/punnerud/rattle-mpe/blob/main/rattle/tools/trace-back/README.md#write-your-own-program).
+
 ## Manage the package
 
 After installation, `rattle-macos` and its aliases `rattle-mpe` and `rattle` refer to the same formula.
@@ -58,4 +71,5 @@ brew upgrade rattle-macos
 brew uninstall rattle-macos
 ```
 
-The installed commands are `rattle` (compiler) and `rattle-mac` (build wrapper).
+The installed commands are `rattle` (compiler), `rattle-mac` (build wrapper), and the experimental
+`rattle-live` and `rattle-trace`.

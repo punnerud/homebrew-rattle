@@ -31,6 +31,21 @@ class RattleMacos < Formula
     (libexec/"rattle/compiler/backend/runtime").install "rattle/compiler/backend/runtime/darwin"
     (libexec/"rattle/tools").install "rattle/tools/rattle-mac", "rattle/tools/prove"
     (libexec/"rattle/tools/arm64-port").install "rattle/tools/arm64-port/W6.3"
+    # Experimental: rattle-live and rattle-trace. The graph's files compare the edits of several sessions.
+    (libexec/"rattle/tools/trace-back").install Dir["rattle/tools/trace-back/*.{py,html,js}"]
+    (libexec/"rattle/tools/trace-back").install "rattle/tools/trace-back/traceable"
+    (libexec/"rattle/tools/trace-back").install "rattle/tools/trace-back/template"
+    %w[extract graphlib merge_check regions].each do |name|
+      (libexec/"rattle/tools/arm64-port/graph").install "rattle/tools/arm64-port/graph/#{name}.py"
+    end
+    %w[live trace].each do |name|
+      (bin/"rattle-#{name}").write <<~SH
+        #!#{formula_opt_bin("bash")}/bash
+        export RATTLE_BIN="#{opt_bin}/rattle"
+        export PATH="#{formula_opt_bin("bash")}:#{formula_opt_bin("python@3.15")}:$PATH"
+        exec "#{formula_opt_bin("python@3.15")}/python3.15" -B "#{opt_libexec}/rattle/tools/trace-back/cli.py" #{name} "$@"
+      SH
+    end
     (bin/"rattle-mac").write <<~SH
       #!#{formula_opt_bin("bash")}/bash
       set -euo pipefail
@@ -83,5 +98,9 @@ class RattleMacos < Formula
     ENV["RATTLE_STORE"] = testpath/"store"
     system bin/"rattle-mac", "app.crates", "-o", "hello"
     assert_equal "Hello from Rattle", shell_output("./hello").strip
+    # Programs run in macOS's sandbox, which can't start inside Homebrew's. So this only makes one.
+    system bin/"rattle-live", "new", "counter"
+    assert_path_exists testpath/"counter/traceable/src/serve.rs"
+    assert_match "usage: rattle-trace", shell_output("#{bin}/rattle-trace --help")
   end
 end
