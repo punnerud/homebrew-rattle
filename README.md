@@ -2,7 +2,7 @@
 
 [![Install Rattle](https://github.com/punnerud/homebrew-rattle/actions/workflows/install.yml/badge.svg)](https://github.com/punnerud/homebrew-rattle/actions/workflows/install.yml)
 
-Install the [community macOS port of Anthropic’s Rattle](https://github.com/punnerud/rattle-macos)
+Install the [Rattle MPE, an independent project built on Anthropic’s Rattle](https://github.com/punnerud/rattle-mpe)
 on Apple Silicon (M1 or newer). You need Homebrew, macOS 13 or later
 and Xcode Command Line Tools. Homebrew handles Bash and Python for you.
 
@@ -11,7 +11,7 @@ brew install punnerud/rattle/rattle-macos
 rattle --help
 ```
 
-This tap packages the [December 23 research preview](https://github.com/punnerud/rattle-macos/releases/tag/rattle-native-aarch64-macos-2026-12-23).
+This tap packages the [December 23 research preview](https://github.com/punnerud/rattle-mpe/releases/tag/rattle-native-aarch64-macos-2026-12-23).
 It downloads the prebuilt compiler, standard library and matching source archive.
 Homebrew verifies all three downloads. You can build programs without cloning the repo.
 
@@ -49,7 +49,7 @@ Only build trusted code. This preview is experimental.
 
 ## Manage the package
 
-After installation, `rattle-macos` and its alias `rattle` refer to the same formula.
+After installation, `rattle-macos` and its aliases `rattle-mpe` and `rattle` refer to the same formula.
 Use the full name if another tap has a package with the same name.
 
 ```sh
